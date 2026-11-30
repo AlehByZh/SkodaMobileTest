@@ -2,33 +2,25 @@ package org.example.screens;
 
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
-import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 import io.qameta.allure.Step;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
-import java.time.Duration;
+public class AboutScreen extends BaseScreen {
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-public class AboutScreen {
-
-    private final AppiumDriver driver;
+    //Заголовки страниц. Сверяются в коде, а не в UiSelector: text() в локаторе чувствителен к регистру и локали
+    private static final String LAW_INFO_TITLE = "ЮРИДИЧЕСКИЕ УСЛОВИЯ";
 
     public AboutScreen(AppiumDriver driver) {
-        PageFactory.initElements(new AppiumFieldDecorator(driver, Duration.ofSeconds(10)), this);
-        this.driver = driver;
+        super(driver);
     }
 
     //Карточка Юридические условия
-    @AndroidFindBy(uiAutomator = "new UiScrollable(new UiSelector().resourceId(\"ru.skoda.service:id/aboutRecycler\")).setAsHorizontalList().scrollIntoView(new UiSelector().text(\"ЮРИДИЧЕСКИЕ УСЛОВИЯ\"))")
+    @AndroidFindBy(uiAutomator = "new UiScrollable(new UiSelector().resourceId(\"ru.skoda.service:id/aboutRecycler\")).setAsHorizontalList().scrollIntoView(new UiSelector().text(\"" + LAW_INFO_TITLE + "\"))")
     private WebElement lawInfoCard;
-    //Страница Юридические условия
-    @AndroidFindBy(uiAutomator = "new UiSelector().resourceId(\"ru.skoda.service:id/toolbarTitle\").text(\"ЮРИДИЧЕСКИЕ УСЛОВИЯ\")")
-    private WebElement lawInfoScreen;
+    //Заголовок открытой страницы (общий toolbar)
+    @FindBy(id = "ru.skoda.service:id/toolbarTitle")
+    private WebElement toolbarTitle;
     @AndroidFindBy(uiAutomator = "new UiScrollable(new UiSelector().resourceId(\"ru.skoda.service:id/aboutRecycler\")).setAsHorizontalList().scrollIntoView(new UiSelector().text(\"ŠKODA FAMILY\"))")
     private WebElement skodaFamilyCard;
     //Картинка страницы Skoda Family
@@ -37,25 +29,23 @@ public class AboutScreen {
 
     @Step("Тап на карточку \"ЮРИДИЧЕСКИЕ УСЛОВИЯ\"")
     public AboutScreen clickLawInfoCard() {
-        lawInfoCard.click();
+        waitClickable(lawInfoCard).click();
         return this;
     }
 
     @Step("Тап на карточку \"ŠKODA FAMILY\"")
     public AboutScreen clickSkodaFamilyCard() {
-        skodaFamilyCard.click();
+        waitClickable(skodaFamilyCard).click();
         return this;
     }
 
     @Step("Проверка открытия страницы \"ŠKODA FAMILY\"")
-    public void checkIsSkodaFamilyScreenVisible() {
-        new WebDriverWait(driver, Duration.ofSeconds(5)).until(ExpectedConditions.visibilityOf(skodaFamilyImage));
-        assertTrue(skodaFamilyImage.isDisplayed());
+    public boolean isSkodaFamilyScreenVisible() {
+        return waitVisible(skodaFamilyImage).isDisplayed();
     }
 
     @Step("Проверка открытия страницы \"Юридические условия\"")
-    public void checkIsLawInfoVisible() {
-        new WebDriverWait(driver, Duration.ofSeconds(5)).until(ExpectedConditions.visibilityOf(lawInfoScreen));
-        assertTrue(lawInfoScreen.isDisplayed());
+    public boolean isLawInfoScreenVisible() {
+        return waitVisible(toolbarTitle).getText().trim().equalsIgnoreCase(LAW_INFO_TITLE);
     }
 }

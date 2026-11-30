@@ -2,23 +2,14 @@ package org.example.screens;
 
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
-import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 import io.qameta.allure.Step;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
-import java.time.Duration;
-
-public class ServiceScreen {
-
-    private final AppiumDriver driver;
+public class ServiceScreen extends BaseScreen {
 
     public ServiceScreen(AppiumDriver driver) {
-        PageFactory.initElements(new AppiumFieldDecorator(driver, Duration.ofSeconds(10)), this);
-        this.driver = driver;
+        super(driver);
     }
 
     //Карточка Калькулятор ТО
@@ -36,25 +27,24 @@ public class ServiceScreen {
 
     @Step("Тап на карточку \"Калькулятор ТО\"")
     public ServiceScreen clickServiceCalculatorCard() {
-        serviceCalculatorCard.click();
+        waitClickable(serviceCalculatorCard).click();
         return this;
     }
 
     @Step("Тап на карточку \"Кузовной ремонт\"")
     public ServiceScreen clickBodyRepairCard() {
-        bodyRepairCard.click();
+        waitClickable(bodyRepairCard).click();
         return this;
     }
 
     @Step("Проверка видимости карточки Калькулятор ТО")
-    public void checkCalculatorIsVisible() {
-        assert(serviceCalculatorCard.isDisplayed());
+    public boolean isCalculatorVisible() {
+        return waitVisible(serviceCalculatorCard).isDisplayed();
     }
 
     @Step("Тап на кнопку \"Гарантия на авто\"")
     public ServiceScreen clickWarrantyButton() {
-        new WebDriverWait(driver, Duration.ofSeconds(5)).until(ExpectedConditions.refreshed(ExpectedConditions.visibilityOf(warrantyButton)));
-        warrantyButton.click();
+        waitClickable(warrantyButton).click();
         return this;
     }
 }

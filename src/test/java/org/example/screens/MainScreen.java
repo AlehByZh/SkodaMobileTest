@@ -1,21 +1,14 @@
 package org.example.screens;
 
 import io.appium.java_client.AppiumDriver;
-import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 import io.qameta.allure.Step;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
 
-import java.time.Duration;
-
-public class MainScreen {
-
-    private final AppiumDriver driver;
+public class MainScreen extends BaseScreen {
 
     public MainScreen(AppiumDriver driver) {
-        PageFactory.initElements(new AppiumFieldDecorator(driver, Duration.ofSeconds(10)), this);
-        this.driver = driver;
+        super(driver);
     }
 
     //Кнопка Домой
@@ -48,54 +41,54 @@ public class MainScreen {
 
     @Step("Тап на кнопку Сервис")
     public MainScreen clickServiceButton() {
-        serviceButton.click();
+        waitClickable(serviceButton).click();
         return this;
     }
 
     @Step("Тап на кнопку Главная")
     public MainScreen clickMainButton() {
-        mainHomeButton.click();
+        waitClickable(mainHomeButton).click();
         return this;
     }
 
     @Step("Тап на кнопку Профиль")
     public MainScreen clickProfileButton() {
-        profileButton.click();
+        waitClickable(profileButton).click();
         return this;
     }
 
     @Step("Тап на кнопку О SKODA")
     public MainScreen clickAboutButton() {
-        aboutButton.click();
+        waitClickable(aboutButton).click();
         return this;
     }
 
     @Step("Тап на карточку Записаться на сервис")
     public MainScreen clickEntryServiceCard() {
-        entryServiceCard.click();
+        waitClickable(entryServiceCard).click();
         return this;
     }
 
     @Step("Тап на карточку Помощь в дороге")
     public MainScreen clickHelpRoadCard() {
-        helpRoadCard.click();
+        waitClickable(helpRoadCard).click();
         return this;
     }
 
     @Step("Тап на карточку Заполнить профиль")
     public MainScreen clickProfileCard() {
-        profileCard.click();
+        waitClickable(profileCard).click();
         return this;
     }
 
     @Step("Тап на карточку Список дилеров")
     public MainScreen clickDealersCard() {
-        dealersCard.click();
+        waitClickable(dealersCard).click();
         return this;
     }
 
     @Step("Проверка отображения карточки Записаться на сервис")
-    public void checkIsEntryServiceVisible() {
-        assert entryServiceCard.isDisplayed();
+    public boolean isEntryServiceCardVisible() {
+        return waitVisible(entryServiceCard).isDisplayed();
     }
 }

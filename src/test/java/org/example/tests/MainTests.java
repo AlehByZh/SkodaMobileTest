@@ -2,15 +2,27 @@ package org.example.tests;
 
 import io.appium.java_client.AppiumDriver;
 import io.qameta.allure.Epic;
+import org.example.extensions.ScreenshotOnFailureExtension;
 import org.example.factory.MobileFactory;
+import org.example.infra.TestEnvironmentExtension;
 import org.example.screens.AboutScreen;
 import org.example.screens.MainScreen;
 import org.example.screens.ServiceScreen;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Epic("Проверка главной страницы приложения")
+@ExtendWith(TestEnvironmentExtension.class)
 public class MainTests {
+
     private AppiumDriver driver;
+
+    @RegisterExtension
+    ScreenshotOnFailureExtension screenshotOnFailure = new ScreenshotOnFailureExtension(() -> driver);
+
     private MainScreen main;
     private ServiceScreen service;
     private AboutScreen about;
@@ -25,9 +37,10 @@ public class MainTests {
 
     @Test
     @DisplayName("Проверка работоспособности кнопки \"Сервис\"")
-    public void serviceButtonTest () {
+    public void serviceButtonTest() {
         main.clickServiceButton();
-        service.checkCalculatorIsVisible();
+        assertTrue(service.isCalculatorVisible(),
+                "На странице \"Сервис\" не отображается карточка \"Калькулятор ТО\"");
     }
 
     @Test
@@ -35,7 +48,8 @@ public class MainTests {
     public void mainHomeButtonTest() {
         main.clickServiceButton();
         main.clickMainButton();
-        main.checkIsEntryServiceVisible();
+        assertTrue(main.isEntryServiceCardVisible(),
+                "На главной странице не отображается карточка \"Записаться на сервис\"");
     }
 
     @Test
@@ -43,7 +57,8 @@ public class MainTests {
     public void checkLawInfoCardTest() {
         main.clickAboutButton();
         about.clickLawInfoCard();
-        about.checkIsLawInfoVisible();
+        assertTrue(about.isLawInfoScreenVisible(),
+                "Страница \"Юридические условия\" не открылась: заголовок не соответствует ожидаемому");
     }
 
     @Test
@@ -51,11 +66,14 @@ public class MainTests {
     public void checkSkodaFamilyCardTest() {
         main.clickAboutButton();
         about.clickSkodaFamilyCard();
-        about.checkIsSkodaFamilyScreenVisible();
+        assertTrue(about.isSkodaFamilyScreenVisible(),
+                "Страница \"ŠKODA FAMILY\" не открылась: не отображается изображение страницы");
     }
 
     @AfterEach
     public void tearDown() {
-        driver.quit();
+        if (driver != null) {
+            driver.quit();
+        }
     }
 }
