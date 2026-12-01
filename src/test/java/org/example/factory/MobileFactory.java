@@ -8,14 +8,14 @@ import io.qameta.allure.Step;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Objects;
 
 public class MobileFactory {
 
-    public static AppiumDriver getDriver(String browser) {
-        return switch (browser) {
-            case "ANDROID" -> getAndroidDriver();
-            case "IOS" -> getIosDriver();
-            default -> throw new IllegalStateException("Unexpected platform: " + browser);
+    public static AppiumDriver getDriver(Platform platform) {
+        return switch (Objects.requireNonNull(platform, "Платформа не задана")) {
+            case ANDROID -> getAndroidDriver();
+            case IOS -> getIosDriver();
         };
     }
 

@@ -4,7 +4,8 @@ import io.appium.java_client.AppiumDriver;
 import io.qameta.allure.Epic;
 import org.example.extensions.ScreenshotOnFailureExtension;
 import org.example.factory.MobileFactory;
-import org.example.infra.TestEnvironmentExtension;
+import org.example.factory.Platform;
+import org.example.infrastructure.TestEnvironmentExtension;
 import org.example.screens.AboutScreen;
 import org.example.screens.MainScreen;
 import org.example.screens.ServiceScreen;
@@ -29,7 +30,7 @@ public class MainTests {
 
     @BeforeEach
     public void setUp() {
-        driver = MobileFactory.getDriver("ANDROID");
+        driver = MobileFactory.getDriver(Platform.ANDROID);
         main = new MainScreen(driver);
         service = new ServiceScreen(driver);
         about = new AboutScreen(driver);
