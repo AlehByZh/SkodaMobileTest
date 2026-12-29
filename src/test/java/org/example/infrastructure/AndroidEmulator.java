@@ -93,13 +93,16 @@ final class AndroidEmulator {
                 throw new IllegalStateException("Эмулятор завершился при старте, см. лог " + logFile
                         + System.lineSeparator() + LogTail.of(logFile));
             }
-            if (isOnline() && "1".equals(adb("shell", "getprop", "sys.boot_completed").trim())) {
+            Optional<String> serial = emulatorSerial().or(this::onlineSerial);
+            if (serial.isPresent()
+                    && "1".equals(adb("-s", serial.get(), "shell", "getprop", "sys.boot_completed").trim())) {
                 LOG.info("Эмулятор загружен и готов к работе");
                 return;
             }
             sleep(1000);
         }
-        throw new IllegalStateException("Эмулятор не загрузился за " + BOOT_TIMEOUT_SECONDS + " с, см. лог " + logFile);
+        throw new IllegalStateException("Эмулятор не загрузился за " + BOOT_TIMEOUT_SECONDS + " с, см. лог " + logFile
+                + System.lineSeparator() + LogTail.of(logFile));
     }
 
     private void awaitDevicesGone() {
@@ -200,11 +203,12 @@ final class AndroidEmulator {
         System.arraycopy(args, 0, command, 1, args.length);
         try {
             Process adbProcess = new ProcessBuilder(command).redirectErrorStream(true).start();
+            String output = new String(adbProcess.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
             if (!adbProcess.waitFor(20, TimeUnit.SECONDS)) {
                 adbProcess.destroyForcibly();
                 return "";
             }
-            return new String(adbProcess.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+            return output;
         } catch (IOException e) {
             throw new IllegalStateException("Не удалось выполнить adb " + String.join(" ", args)
                     + ". Проверьте " + adb, e);

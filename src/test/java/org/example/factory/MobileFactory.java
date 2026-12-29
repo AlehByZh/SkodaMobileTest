@@ -7,10 +7,13 @@ import io.qameta.allure.Step;
 
 import java.net.MalformedURLException;
 import java.net.URI;
-import java.net.URISyntaxException;
+import java.net.URL;
 import java.util.Objects;
 
-public class MobileFactory {
+public final class MobileFactory {
+
+    private MobileFactory() {
+    }
 
     public static AppiumDriver getDriver(Platform platform) {
         return switch (Objects.requireNonNull(platform, "Платформа не задана")) {
@@ -21,21 +24,21 @@ public class MobileFactory {
 
     @Step("Инициализация драйвера для платформы Android")
     public static AndroidDriver getAndroidDriver() {
-        try {
-            var url = new URI("http://127.0.0.1:4723/").toURL();
-            return new AndroidDriver(url, MobileCapabilities.getAndroidCapabilities());
-        } catch (MalformedURLException | URISyntaxException e) {
-            throw new RuntimeException(e);
-        }
+        return new AndroidDriver(serverUrl(), MobileCapabilities.getAndroidCapabilities());
     }
 
     @Step("Инициализация драйвера для платформы iOS")
     public static IOSDriver getIosDriver() {
+        return new IOSDriver(serverUrl(), MobileCapabilities.getIosCapabilities());
+    }
+
+    private static URL serverUrl() {
+        String host = System.getProperty("appium.host", "127.0.0.1").trim();
+        int port = Integer.getInteger("appium.port", 4723);
         try {
-            var url = new URI("http://127.0.0.1:4723/").toURL();
-            return new IOSDriver(url, MobileCapabilities.getIosCapabilities());
-        } catch (MalformedURLException | URISyntaxException e) {
-            throw new RuntimeException(e);
+            return URI.create("http://" + host + ":" + port + "/").toURL();
+        } catch (MalformedURLException e) {
+            throw new IllegalStateException("Некорректный URL Appium-сервера: " + host + ":" + port, e);
         }
     }
 }

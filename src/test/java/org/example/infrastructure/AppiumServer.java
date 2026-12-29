@@ -55,9 +55,13 @@ final class AppiumServer {
     }
 
     void start() {
-        if (isListening()) {
-            LOG.info(() -> "Appium уже слушает " + host + ":" + port + " — используется существующий сервер");
+        if (isReady()) {
+            LOG.info(() -> "Appium уже отвечает на " + host + ":" + port + " — используется существующий сервер");
             return;
+        }
+        if (isListening()) {
+            throw new IllegalStateException("Порт " + host + ":" + port
+                    + " уже занят другим процессом, который не отвечает на /status. Укажите другой порт через -Dappium.port");
         }
         LOG.info(() -> "Запуск Appium: " + host + ":" + port
                 + (plugins.isEmpty() ? "" : ", плагины " + plugins)
@@ -129,17 +133,19 @@ final class AppiumServer {
         command.add("list");
         command.add("--installed");
         try {
-            Process listProcess = new ProcessBuilder(command)
-                    .redirectErrorStream(true)
-                    .start();
-            String output = "";
-            if (listProcess.waitFor(60, java.util.concurrent.TimeUnit.SECONDS)) {
-                output = new String(listProcess.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-            } else {
+            ProcessBuilder builder = new ProcessBuilder(command).redirectErrorStream(true);
+            builder.environment().put("APPIUM_HOME", appiumHome.toString());
+            Process listProcess = builder.start();
+            String output = new String(listProcess.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            if (!listProcess.waitFor(60, java.util.concurrent.TimeUnit.SECONDS)) {
                 listProcess.destroyForcibly();
+                throw new IllegalStateException("Команда 'appium plugin list --installed' не завершилась за 60 с");
             }
             for (String plugin : plugins) {
-                if (!output.contains(plugin)) {
+                boolean installed = output.lines()
+                        .map(String::trim)
+                        .anyMatch(line -> line.startsWith("- " + plugin + "@") || line.startsWith("- " + plugin + " "));
+                if (!installed) {
                     throw new IllegalStateException("Appium-плагин '" + plugin + "' не установлен. "
                             + "Установите его: appium plugin install --source=npm " + plugin
                             + System.lineSeparator() + "Установленные плагины:" + System.lineSeparator() + output.trim());
@@ -168,7 +174,7 @@ final class AppiumServer {
                 }
                 return;
             }
-            sleep(500);
+            sleepBeforeRetry();
         }
         throw new IllegalStateException("Appium не поднялся за " + STARTUP_TIMEOUT_SECONDS + " с, см. лог " + logFile
                 + System.lineSeparator() + LogTail.of(logFile));
@@ -190,9 +196,9 @@ final class AppiumServer {
         }
     }
 
-    private static void sleep(long millis) {
+    private static void sleepBeforeRetry() {
         try {
-            Thread.sleep(millis);
+            Thread.sleep(500);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("Ожидание Appium прервано", e);

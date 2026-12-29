@@ -2,6 +2,9 @@ package org.example.tests;
 
 import io.appium.java_client.AppiumDriver;
 import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
 import org.example.extensions.ScreenshotOnFailureExtension;
 import org.example.factory.MobileFactory;
 import org.example.factory.Platform;
@@ -37,6 +40,8 @@ public class MainTests {
     }
 
     @Test
+    @Feature("Нижняя навигация")
+    @Severity(SeverityLevel.CRITICAL)
     @DisplayName("Проверка работоспособности кнопки \"Сервис\"")
     public void serviceButtonTest() {
         main.clickServiceButton();
@@ -45,6 +50,8 @@ public class MainTests {
     }
 
     @Test
+    @Feature("Нижняя навигация")
+    @Severity(SeverityLevel.CRITICAL)
     @DisplayName("Проверка работоспособности кнопки \"Главная\"")
     public void mainHomeButtonTest() {
         main.clickServiceButton();
@@ -54,7 +61,9 @@ public class MainTests {
     }
 
     @Test
-    @DisplayName("Проверка нажатия карточки \"Юридические условия\" на странице \"O SKODA\"")
+    @Feature("Экран «О ŠKODA»")
+    @Severity(SeverityLevel.NORMAL)
+    @DisplayName("Проверка нажатия карточки \"Юридические условия\" на странице \"О ŠKODA\"")
     public void checkLawInfoCardTest() {
         main.clickAboutButton();
         about.clickLawInfoCard();
@@ -63,6 +72,8 @@ public class MainTests {
     }
 
     @Test
+    @Feature("Экран «О ŠKODA»")
+    @Severity(SeverityLevel.NORMAL)
     @DisplayName("Проверка нажатия карточки \"ŠKODA FAMILY\" на странице \"О ŠKODA\"")
     public void checkSkodaFamilyCardTest() {
         main.clickAboutButton();

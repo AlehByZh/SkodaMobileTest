@@ -2,10 +2,11 @@ package org.example.extensions;
 
 import io.appium.java_client.AppiumDriver;
 import io.qameta.allure.Allure;
+import io.qameta.allure.AttachmentOptions;
+import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.TestExecutionExceptionHandler;
 import org.openqa.selenium.OutputType;
-import org.openqa.selenium.TakesScreenshot;
 
 import java.io.ByteArrayInputStream;
 import java.util.function.Supplier;
@@ -23,6 +24,7 @@ public class ScreenshotOnFailureExtension implements TestExecutionExceptionHandl
     }
 
     @Override
+    @NullMarked
     public void handleTestExecutionException(ExtensionContext context, Throwable throwable) throws Throwable {
         AppiumDriver driver = driverSupplier.get();
         if (driver != null) {
@@ -34,19 +36,25 @@ public class ScreenshotOnFailureExtension implements TestExecutionExceptionHandl
 
     private void attachScreenshot(AppiumDriver driver) {
         try {
-            byte[] screenshot = ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
-            Allure.addAttachment("Скриншот при падении", "image/png",
-                    new ByteArrayInputStream(screenshot), "png");
+            byte[] screenshot = driver.getScreenshotAs(OutputType.BYTES);
+            Allure.attachment("Скриншот при падении", "image/png",
+                    new ByteArrayInputStream(screenshot), AttachmentOptions.withFileExtension("png"));
         } catch (RuntimeException e) {
-            Allure.addAttachment("Скриншот недоступен", e.toString());
+            Allure.attachment("Скриншот недоступен", e.toString());
         }
     }
 
     private void attachPageSource(AppiumDriver driver) {
         try {
-            Allure.addAttachment("Page source при падении", "text/xml", driver.getPageSource(), "xml");
+            String pageSource = driver.getPageSource();
+            if (pageSource != null) {
+                Allure.attachment("Page source при падении", "text/xml", pageSource,
+                        AttachmentOptions.withFileExtension("xml"));
+            } else {
+                Allure.attachment("Page source недоступен", "driver.getPageSource() вернул null");
+            }
         } catch (RuntimeException e) {
-            Allure.addAttachment("Page source недоступен", e.toString());
+            Allure.attachment("Page source недоступен", e.toString());
         }
     }
 }

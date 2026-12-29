@@ -62,27 +62,32 @@ public final class TestEnvironment {
             return;
         }
         started = true;
-        Path logs = Paths.get("target");
-        if (AUTOSTART) {
-            Path sdk = detectSdk();
-            emulator = new AndroidEmulator(sdk, resolveAvd(sdk), logs.resolve("emulator.log"));
-            if (EMULATOR_AUTOSTART) {
-                emulator.start();
-            }
-            server = new AppiumServer(HOST, PORT, PLUGINS, ALLOW_INSECURE, logs.resolve("appium-server.log"),
-                    resolveAppiumHome(), sdk);
-            server.start();
-            if (PLUGINS.contains("inspector")) {
-                LOG.info(() -> "Окружение готово. Inspector: " + server.inspectorUrl());
-            } else {
-                LOG.info("Окружение готово");
-            }
-        } else {
-            LOG.info("test.env.autostart=false — Appium и эмулятор не запускаются, используется внешнее окружение");
-            emulator = externalEmulator(logs);
-        }
         shutdownHook = new Thread(TestEnvironment::stopAll, "test-environment-shutdown");
         Runtime.getRuntime().addShutdownHook(shutdownHook);
+        Path logs = Paths.get("target");
+        try {
+            if (AUTOSTART) {
+                Path sdk = detectSdk();
+                emulator = new AndroidEmulator(sdk, resolveAvd(sdk), logs.resolve("emulator.log"));
+                if (EMULATOR_AUTOSTART) {
+                    emulator.start();
+                }
+                server = new AppiumServer(HOST, PORT, PLUGINS, ALLOW_INSECURE, logs.resolve("appium-server.log"),
+                        resolveAppiumHome(), sdk);
+                server.start();
+                if (PLUGINS.contains("inspector")) {
+                    LOG.info(() -> "Окружение готово. Inspector: " + server.inspectorUrl());
+                } else {
+                    LOG.info("Окружение готово");
+                }
+            } else {
+                LOG.info("test.env.autostart=false — Appium и эмулятор не запускаются, используется внешнее окружение");
+                emulator = externalEmulator(logs);
+            }
+        } catch (RuntimeException | Error e) {
+            stopAll();
+            throw e;
+        }
     }
 
     /**
@@ -162,8 +167,8 @@ public final class TestEnvironment {
         }
         List<String> avds = listAvds(sdk);
         if (avds.size() == 1) {
-            LOG.info(() -> "AVD выбран автоматически: " + avds.get(0));
-            return avds.get(0);
+            LOG.info(() -> "AVD выбран автоматически: " + avds.getFirst());
+            return avds.getFirst();
         }
         if (avds.isEmpty()) {
             return "";
@@ -181,12 +186,13 @@ public final class TestEnvironment {
             Process process = new ProcessBuilder(emulator.toString(), "-list-avds")
                     .redirectErrorStream(true)
                     .start();
+            String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
             if (!process.waitFor(20, TimeUnit.SECONDS)) {
                 process.destroyForcibly();
                 return List.of();
             }
             List<String> avds = new ArrayList<>();
-            new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8).lines()
+            output.lines()
                     .map(String::trim)
                     .filter(line -> !line.isEmpty())
                     .forEach(avds::add);

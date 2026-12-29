@@ -1,51 +1,75 @@
 package org.example.screens;
 
+import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
-import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.qameta.allure.Step;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.remote.RemoteWebElement;
+
+import java.util.Map;
 
 public class AboutScreen extends BaseScreen {
 
-    //Заголовки страниц. Сверяются в коде, а не в UiSelector: text() в локаторе чувствителен к регистру и локали
+    // Заголовки страниц. Сверяются в коде, а не в локаторе: text() чувствителен к регистру и локали
     private static final String LAW_INFO_TITLE = "ЮРИДИЧЕСКИЕ УСЛОВИЯ";
+    private static final String SKODA_FAMILY_TITLE = "ŠKODA FAMILY";
+    private static final int MAX_SCROLL_ATTEMPTS = 5;
+
+    private static final By ABOUT_RECYCLER = AppiumBy.id("ru.skoda.service:id/aboutRecycler");
+    // Заголовок открытой страницы (общий toolbar)
+    private static final By TOOLBAR_TITLE = AppiumBy.id("ru.skoda.service:id/toolbarTitle");
+    // Картинка страницы Skoda Family
+    private static final By SKODA_FAMILY_IMAGE = AppiumBy.id("ru.skoda.service:id/backgroundImageFamily");
 
     public AboutScreen(AppiumDriver driver) {
         super(driver);
     }
 
-    //Карточка Юридические условия
-    @AndroidFindBy(uiAutomator = "new UiScrollable(new UiSelector().resourceId(\"ru.skoda.service:id/aboutRecycler\")).setAsHorizontalList().scrollIntoView(new UiSelector().text(\"" + LAW_INFO_TITLE + "\"))")
-    private WebElement lawInfoCard;
-    //Заголовок открытой страницы (общий toolbar)
-    @FindBy(id = "ru.skoda.service:id/toolbarTitle")
-    private WebElement toolbarTitle;
-    @AndroidFindBy(uiAutomator = "new UiScrollable(new UiSelector().resourceId(\"ru.skoda.service:id/aboutRecycler\")).setAsHorizontalList().scrollIntoView(new UiSelector().text(\"ŠKODA FAMILY\"))")
-    private WebElement skodaFamilyCard;
-    //Картинка страницы Skoda Family
-    @FindBy(id = "ru.skoda.service:id/backgroundImageFamily")
-    private WebElement skodaFamilyImage;
-
     @Step("Тап на карточку \"ЮРИДИЧЕСКИЕ УСЛОВИЯ\"")
-    public AboutScreen clickLawInfoCard() {
-        waitClickable(lawInfoCard).click();
-        return this;
+    public void clickLawInfoCard() {
+        scrollToCard(LAW_INFO_TITLE).click();
     }
 
     @Step("Тап на карточку \"ŠKODA FAMILY\"")
-    public AboutScreen clickSkodaFamilyCard() {
-        waitClickable(skodaFamilyCard).click();
-        return this;
+    public void clickSkodaFamilyCard() {
+        scrollToCard(SKODA_FAMILY_TITLE).click();
     }
 
     @Step("Проверка открытия страницы \"ŠKODA FAMILY\"")
     public boolean isSkodaFamilyScreenVisible() {
-        return waitVisible(skodaFamilyImage).isDisplayed();
+        return isVisible(SKODA_FAMILY_IMAGE);
     }
 
     @Step("Проверка открытия страницы \"Юридические условия\"")
     public boolean isLawInfoScreenVisible() {
-        return waitVisible(toolbarTitle).getText().trim().equalsIgnoreCase(LAW_INFO_TITLE);
+        return hasTextIgnoreCase(TOOLBAR_TITLE, LAW_INFO_TITLE);
+    }
+
+    private WebElement scrollToCard(String title) {
+        By cardLocator = By.xpath(
+                "//*[@resource-id='ru.skoda.service:id/aboutRecycler']//*[@text='" + title + "']");
+        if (isVisible(cardLocator)) {
+            return waitClickable(cardLocator);
+        }
+        WebElement recycler = waitVisible(ABOUT_RECYCLER);
+        String elementId = ((RemoteWebElement) recycler).getId();
+        if (elementId == null) {
+            return waitClickable(cardLocator);
+        }
+        for (int attempt = 0; attempt < MAX_SCROLL_ATTEMPTS; attempt++) {
+            Boolean canScrollMore = (Boolean) driver.executeScript("mobile: scrollGesture", Map.of(
+                    "elementId", elementId,
+                    "direction", "right",
+                    "percent", 0.75
+            ));
+            if (isVisible(cardLocator)) {
+                return waitClickable(cardLocator);
+            }
+            if (!Boolean.TRUE.equals(canScrollMore)) {
+                break;
+            }
+        }
+        return waitClickable(cardLocator);
     }
 }
