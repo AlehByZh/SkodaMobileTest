@@ -28,22 +28,28 @@ public class AboutScreen extends BaseScreen {
 
     @Step("Тап на карточку \"ЮРИДИЧЕСКИЕ УСЛОВИЯ\"")
     public void clickLawInfoCard() {
+        log.info("Переход на карточку '{}'", LAW_INFO_TITLE);
         scrollToCard(LAW_INFO_TITLE).click();
     }
 
     @Step("Тап на карточку \"ŠKODA FAMILY\"")
     public void clickSkodaFamilyCard() {
+        log.info("Переход на карточку '{}'", SKODA_FAMILY_TITLE);
         scrollToCard(SKODA_FAMILY_TITLE).click();
     }
 
     @Step("Проверка открытия страницы \"ŠKODA FAMILY\"")
     public boolean isSkodaFamilyScreenVisible() {
-        return isVisible(SKODA_FAMILY_IMAGE);
+        boolean visible = isVisible(SKODA_FAMILY_IMAGE);
+        log.info("Экран '{}' отображается: {}", SKODA_FAMILY_TITLE, visible);
+        return visible;
     }
 
     @Step("Проверка открытия страницы \"Юридические условия\"")
     public boolean isLawInfoScreenVisible() {
-        return hasTextIgnoreCase(TOOLBAR_TITLE, LAW_INFO_TITLE);
+        boolean visible = hasTextIgnoreCase(TOOLBAR_TITLE, LAW_INFO_TITLE);
+        log.info("Экран '{}' отображается: {}", LAW_INFO_TITLE, visible);
+        return visible;
     }
 
     private WebElement scrollToCard(String title) {

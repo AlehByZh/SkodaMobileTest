@@ -22,21 +22,26 @@ public class MainScreen extends BaseScreen {
 
     @Step("Тап на кнопку Сервис")
     public void clickServiceButton() {
+        log.info("Нажатие на кнопку 'Сервис'");
         waitClickable(SERVICE_BUTTON).click();
     }
 
     @Step("Тап на кнопку Главная")
     public void clickMainButton() {
+        log.info("Нажатие на кнопку 'Главная'");
         waitClickable(MAIN_HOME_BUTTON).click();
     }
 
     @Step("Тап на кнопку О SKODA")
     public void clickAboutButton() {
+        log.info("Нажатие на кнопку 'О SKODA'");
         waitClickable(ABOUT_BUTTON).click();
     }
 
     @Step("Проверка отображения карточки Записаться на сервис")
     public boolean isEntryServiceCardVisible() {
-        return isVisible(ENTRY_SERVICE_CARD);
+        boolean visible = isVisible(ENTRY_SERVICE_CARD);
+        log.info("Карточка 'Записаться на сервис' отображается: {}", visible);
+        return visible;
     }
 }

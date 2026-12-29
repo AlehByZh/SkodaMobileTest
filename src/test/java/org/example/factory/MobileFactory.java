@@ -4,6 +4,8 @@ import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.android.AndroidDriver;
 import io.appium.java_client.ios.IOSDriver;
 import io.qameta.allure.Step;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.net.MalformedURLException;
 import java.net.URI;
@@ -11,6 +13,8 @@ import java.net.URL;
 import java.util.Objects;
 
 public final class MobileFactory {
+
+    private static final Logger LOG = LoggerFactory.getLogger(MobileFactory.class);
 
     private MobileFactory() {
     }
@@ -24,12 +28,16 @@ public final class MobileFactory {
 
     @Step("Инициализация драйвера для платформы Android")
     public static AndroidDriver getAndroidDriver() {
-        return new AndroidDriver(serverUrl(), MobileCapabilities.getAndroidCapabilities());
+        URL url = serverUrl();
+        LOG.info("Инициализация AndroidDriver на {}", url);
+        return new AndroidDriver(url, MobileCapabilities.getAndroidCapabilities());
     }
 
     @Step("Инициализация драйвера для платформы iOS")
     public static IOSDriver getIosDriver() {
-        return new IOSDriver(serverUrl(), MobileCapabilities.getIosCapabilities());
+        URL url = serverUrl();
+        LOG.info("Инициализация IOSDriver на {}", url);
+        return new IOSDriver(url, MobileCapabilities.getIosCapabilities());
     }
 
     private static URL serverUrl() {

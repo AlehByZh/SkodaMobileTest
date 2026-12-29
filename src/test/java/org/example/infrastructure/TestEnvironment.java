@@ -11,7 +11,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
-import java.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Тестовое окружение: эмулятор + Appium-сервер.
@@ -33,7 +34,7 @@ import java.util.logging.Logger;
  */
 public final class TestEnvironment {
 
-    private static final Logger LOG = Logger.getLogger(TestEnvironment.class.getName());
+    private static final Logger LOG = LoggerFactory.getLogger(TestEnvironment.class);
 
     private static final String HOST = System.getProperty("appium.host", "127.0.0.1");
     private static final int PORT = Integer.getInteger("appium.port", 4723);
@@ -76,7 +77,7 @@ public final class TestEnvironment {
                         resolveAppiumHome(), sdk);
                 server.start();
                 if (PLUGINS.contains("inspector")) {
-                    LOG.info(() -> "Окружение готово. Inspector: " + server.inspectorUrl());
+                    LOG.info("Окружение готово. Inspector: {}", server.inspectorUrl());
                 } else {
                     LOG.info("Окружение готово");
                 }
@@ -101,8 +102,8 @@ public final class TestEnvironment {
             try {
                 avd = resolveAvd(sdk);
             } catch (IllegalStateException e) {
-                LOG.warning(() -> "AVD не определён (" + e.getMessage()
-                        + "), внешний эмулятор будет остановлен по adb-серийнику");
+                LOG.warn("AVD не определён ({}), внешний эмулятор будет остановлен по adb-серийнику",
+                        e.getMessage());
                 avd = "";
             }
             AndroidEmulator candidate = new AndroidEmulator(sdk, avd, logs.resolve("emulator.log"));
@@ -112,7 +113,7 @@ public final class TestEnvironment {
             }
             return null;
         } catch (RuntimeException e) {
-            LOG.warning(() -> "Внешний эмулятор не найден, гасить нечего: " + e.getMessage());
+            LOG.warn("Внешний эмулятор не найден, гасить нечего: {}", e.getMessage());
             return null;
         }
     }
@@ -167,7 +168,7 @@ public final class TestEnvironment {
         }
         List<String> avds = listAvds(sdk);
         if (avds.size() == 1) {
-            LOG.info(() -> "AVD выбран автоматически: " + avds.getFirst());
+            LOG.info("AVD выбран автоматически: {}", avds.getFirst());
             return avds.getFirst();
         }
         if (avds.isEmpty()) {
@@ -198,7 +199,7 @@ public final class TestEnvironment {
                     .forEach(avds::add);
             return avds;
         } catch (IOException e) {
-            LOG.warning(() -> "Не удалось получить список AVD: " + e.getMessage());
+            LOG.warn("Не удалось получить список AVD: {}", e.getMessage());
             return List.of();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

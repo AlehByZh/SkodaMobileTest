@@ -16,6 +16,8 @@ public class ServiceScreen extends BaseScreen {
 
     @Step("Проверка видимости карточки Калькулятор ТО")
     public boolean isCalculatorVisible() {
-        return isVisible(SERVICE_CALCULATOR_CARD);
+        boolean visible = isVisible(SERVICE_CALCULATOR_CARD);
+        log.info("Карточка 'Калькулятор ТО' отображается: {}", visible);
+        return visible;
     }
 }

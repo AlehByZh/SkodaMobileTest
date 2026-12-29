@@ -8,6 +8,8 @@ import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 
@@ -19,6 +21,7 @@ public abstract class BaseScreen {
 
     protected static final Duration TIMEOUT = Duration.ofSeconds(10);
 
+    protected final Logger log = LoggerFactory.getLogger(getClass());
     protected final AppiumDriver driver;
 
     protected BaseScreen(AppiumDriver driver) {

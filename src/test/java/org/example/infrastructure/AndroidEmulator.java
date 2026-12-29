@@ -7,7 +7,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
-import java.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Запуск Android-эмулятора через {@code emulator -avd}, ожидание полной загрузки ОС и гарантированное завершение.
@@ -15,7 +16,7 @@ import java.util.logging.Logger;
  */
 final class AndroidEmulator {
 
-    private static final Logger LOG = Logger.getLogger(AndroidEmulator.class.getName());
+    private static final Logger LOG = LoggerFactory.getLogger(AndroidEmulator.class);
     private static final int BOOT_TIMEOUT_SECONDS = 300;
     private static final int SHUTDOWN_TIMEOUT_SECONDS = 60;
 
@@ -47,7 +48,7 @@ final class AndroidEmulator {
         if (!Files.exists(emulator)) {
             throw new IllegalStateException("Не найден эмулятор: " + emulator + ". Проверьте ANDROID_HOME");
         }
-        LOG.info(() -> "Запуск эмулятора " + avdName);
+        LOG.info("Запуск эмулятора {}", avdName);
         try {
             Files.createDirectories(logFile.getParent());
             process = new ProcessBuilder(emulator.toString(), "-avd", avdName)
@@ -72,7 +73,7 @@ final class AndroidEmulator {
             LOG.info("Эмулятор не запущен — останавливать нечего");
             return;
         }
-        LOG.info(() -> "Остановка эмулятора " + avdName);
+        LOG.info("Остановка эмулятора {}", avdName);
         emulatorSerial().ifPresent(serial -> adb("-s", serial, "emu", "kill"));
         if (process != null) {
             try {
@@ -111,7 +112,7 @@ final class AndroidEmulator {
             sleep(500);
         }
         if (emulatorSerial().isPresent()) {
-            LOG.warning("Устройство всё ещё в состоянии device после emu kill — завершаю процессы принудительно");
+            LOG.warn("Устройство всё ещё в состоянии device после emu kill — завершаю процессы принудительно");
         }
     }
 
@@ -122,7 +123,7 @@ final class AndroidEmulator {
         }
         List<ProcessHandle> leftovers = relatedProcesses(pid);
         if (!leftovers.isEmpty()) {
-            LOG.warning(() -> "Принудительное завершение процессов эмулятора: " + leftovers.size());
+            LOG.warn("Принудительное завершение процессов эмулятора: {}", leftovers.size());
             leftovers.forEach(handle -> {
                 handle.descendants().forEach(ProcessHandle::destroyForcibly);
                 handle.destroyForcibly();

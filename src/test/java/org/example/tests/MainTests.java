@@ -6,6 +6,7 @@ import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import org.example.extensions.ScreenshotOnFailureExtension;
+import org.example.extensions.TestLoggingExtension;
 import org.example.factory.MobileFactory;
 import org.example.factory.Platform;
 import org.example.infrastructure.TestEnvironmentExtension;
@@ -15,12 +16,16 @@ import org.example.screens.ServiceScreen;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Epic("Проверка главной страницы приложения")
-@ExtendWith(TestEnvironmentExtension.class)
+@ExtendWith({TestEnvironmentExtension.class, TestLoggingExtension.class})
 public class MainTests {
+
+    private static final Logger LOG = LoggerFactory.getLogger(MainTests.class);
 
     private AppiumDriver driver;
 
@@ -85,6 +90,7 @@ public class MainTests {
     @AfterEach
     public void tearDown() {
         if (driver != null) {
+            LOG.info("Закрытие сессии драйвера");
             driver.quit();
         }
     }

@@ -10,7 +10,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Запуск локального Appium-сервера (плагины — только если перечислены в appium.plugins) и ожидание готовности.
@@ -18,7 +19,7 @@ import java.util.logging.Logger;
  */
 final class AppiumServer {
 
-    private static final Logger LOG = Logger.getLogger(AppiumServer.class.getName());
+    private static final Logger LOG = LoggerFactory.getLogger(AppiumServer.class);
     private static final int STARTUP_TIMEOUT_SECONDS = 120;
 
     private final String host;
@@ -56,16 +57,18 @@ final class AppiumServer {
 
     void start() {
         if (isReady()) {
-            LOG.info(() -> "Appium уже отвечает на " + host + ":" + port + " — используется существующий сервер");
+            LOG.info("Appium уже отвечает на {}:{} — используется существующий сервер", host, port);
             return;
         }
         if (isListening()) {
             throw new IllegalStateException("Порт " + host + ":" + port
                     + " уже занят другим процессом, который не отвечает на /status. Укажите другой порт через -Dappium.port");
         }
-        LOG.info(() -> "Запуск Appium: " + host + ":" + port
-                + (plugins.isEmpty() ? "" : ", плагины " + plugins)
-                + (allowInsecure.isEmpty() ? "" : ", allow-insecure " + allowInsecure));
+        LOG.info("Запуск Appium: {}:{}{}{}",
+                host,
+                port,
+                plugins.isEmpty() ? "" : ", плагины " + plugins,
+                allowInsecure.isEmpty() ? "" : ", allow-insecure " + allowInsecure);
         verifyPluginsInstalled();
         try {
             Files.createDirectories(logFile.getParent());
@@ -85,8 +88,6 @@ final class AppiumServer {
             if (!allowInsecure.isEmpty()) {
                 command.add("--allow-insecure=" + allowInsecure);
             }
-            command.add("--log");
-            command.add(logFile.toString());
 
             ProcessBuilder builder = new ProcessBuilder(command)
                     .redirectErrorStream(true)
@@ -95,7 +96,12 @@ final class AppiumServer {
             builder.environment().put("ANDROID_HOME", androidSdk.toString());
             builder.environment().put("ANDROID_SDK_ROOT", androidSdk.toString());
             process = builder.start();
-            waitUntilReady();
+            try {
+                waitUntilReady();
+            } catch (RuntimeException | Error e) {
+                stop();
+                throw e;
+            }
         } catch (IOException e) {
             throw new IllegalStateException("Не удалось запустить Appium-сервер", e);
         }
@@ -168,7 +174,7 @@ final class AppiumServer {
             }
             if (isReady()) {
                 if (plugins.contains("inspector")) {
-                    LOG.info(() -> "Appium готов. Inspector: " + inspectorUrl());
+                    LOG.info("Appium готов. Inspector: {}", inspectorUrl());
                 } else {
                     LOG.info("Appium готов");
                 }
