@@ -61,6 +61,17 @@ public abstract class BaseScreen {
     }
 
     /**
+     * Мгновенно проверяет, отображается ли элемент прямо сейчас, без ожидания {@link #TIMEOUT}.
+     */
+    protected boolean isDisplayedNow(By locator) {
+        try {
+            return driver.findElements(locator).stream().anyMatch(WebElement::isDisplayed);
+        } catch (StaleElementReferenceException e) {
+            return false;
+        }
+    }
+
+    /**
      * Проверяет, что видимый элемент содержит ожидаемый текст без учёта регистра и крайних пробелов.
      */
     protected boolean hasTextIgnoreCase(By locator, String expectedText) {

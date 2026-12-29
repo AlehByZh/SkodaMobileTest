@@ -11,6 +11,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 
 /**
  * Логирует запуск, прохождение и завершение тестовых наборов и отдельных тестов.
@@ -19,9 +21,7 @@ import java.util.Optional;
 public class TestLoggingExtension implements BeforeAllCallback, AfterAllCallback, BeforeEachCallback, TestWatcher {
 
     private static final Logger LOG = LoggerFactory.getLogger(TestLoggingExtension.class);
-    private static final ExtensionContext.Namespace NAMESPACE =
-            ExtensionContext.Namespace.create(TestLoggingExtension.class);
-    private static final String START_TIME_KEY = "startTimeNanos";
+    private final ConcurrentMap<String, Long> startTimes = new ConcurrentHashMap<>();
 
     @Override
     public void beforeAll(ExtensionContext context) {
@@ -35,7 +35,7 @@ public class TestLoggingExtension implements BeforeAllCallback, AfterAllCallback
 
     @Override
     public void beforeEach(ExtensionContext context) {
-        context.getStore(NAMESPACE).put(START_TIME_KEY, System.nanoTime());
+        startTimes.put(context.getUniqueId(), System.nanoTime());
         LOG.info("--- Старт теста: {} ---", context.getDisplayName());
     }
 
@@ -61,8 +61,8 @@ public class TestLoggingExtension implements BeforeAllCallback, AfterAllCallback
         LOG.info("[SKIP] Тест '{}' пропущен: {}", context.getDisplayName(), reason.orElse("без причины"));
     }
 
-    private static long elapsedMillis(ExtensionContext context) {
-        Long startedAt = context.getStore(NAMESPACE).remove(START_TIME_KEY, Long.class);
+    private long elapsedMillis(ExtensionContext context) {
+        Long startedAt = startTimes.remove(context.getUniqueId());
         if (startedAt == null) {
             return 0L;
         }

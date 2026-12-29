@@ -39,6 +39,7 @@ public final class MobileCapabilities {
         if (noReset) {
             cap.setCapability("appium:forceAppLaunch", true);
         }
+        cap.setCapability("appium:settings[waitForIdleTimeout]", 100);
         if (!udid.isEmpty()) {
             cap.setUdid(udid);
         }

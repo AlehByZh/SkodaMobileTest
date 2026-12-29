@@ -1,6 +1,7 @@
 package org.example.tests;
 
 import io.appium.java_client.AppiumDriver;
+import io.appium.java_client.InteractsWithApps;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
@@ -22,10 +23,12 @@ import org.slf4j.LoggerFactory;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Epic("Проверка главной страницы приложения")
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @ExtendWith({TestEnvironmentExtension.class, TestLoggingExtension.class})
 public class MainTests {
 
     private static final Logger LOG = LoggerFactory.getLogger(MainTests.class);
+    private static final String APP_PACKAGE = "ru.skoda.service";
 
     private AppiumDriver driver;
 
@@ -36,12 +39,20 @@ public class MainTests {
     private ServiceScreen service;
     private AboutScreen about;
 
-    @BeforeEach
-    public void setUp() {
+    @BeforeAll
+    public void setUpDriver() {
         driver = MobileFactory.getDriver(Platform.ANDROID);
         main = new MainScreen(driver);
         service = new ServiceScreen(driver);
         about = new AboutScreen(driver);
+    }
+
+    @BeforeEach
+    public void restartApp() {
+        if (driver instanceof InteractsWithApps apps) {
+            apps.terminateApp(APP_PACKAGE);
+            apps.activateApp(APP_PACKAGE);
+        }
     }
 
     @Test
@@ -87,7 +98,7 @@ public class MainTests {
                 "Страница \"ŠKODA FAMILY\" не открылась: не отображается изображение страницы");
     }
 
-    @AfterEach
+    @AfterAll
     public void tearDown() {
         if (driver != null) {
             LOG.info("Закрытие сессии драйвера");

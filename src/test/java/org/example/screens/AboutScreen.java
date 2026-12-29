@@ -2,6 +2,7 @@ package org.example.screens;
 
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
+import io.appium.java_client.remote.AppiumWebElement;
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
@@ -55,11 +56,15 @@ public class AboutScreen extends BaseScreen {
     private WebElement scrollToCard(String title) {
         By cardLocator = By.xpath(
                 "//*[@resource-id='ru.skoda.service:id/aboutRecycler']//*[@text='" + title + "']");
-        if (isVisible(cardLocator)) {
+        WebElement recycler = waitVisible(ABOUT_RECYCLER);
+        if (isDisplayedNow(cardLocator)) {
             return waitClickable(cardLocator);
         }
-        WebElement recycler = waitVisible(ABOUT_RECYCLER);
-        String elementId = ((RemoteWebElement) recycler).getId();
+        String elementId = switch (recycler) {
+            case AppiumWebElement appiumElement -> appiumElement.getId();
+            case RemoteWebElement remoteElement -> remoteElement.getId();
+            default -> null;
+        };
         if (elementId == null) {
             return waitClickable(cardLocator);
         }
@@ -69,7 +74,7 @@ public class AboutScreen extends BaseScreen {
                     "direction", "right",
                     "percent", 0.75
             ));
-            if (isVisible(cardLocator)) {
+            if (isDisplayedNow(cardLocator)) {
                 return waitClickable(cardLocator);
             }
             if (!Boolean.TRUE.equals(canScrollMore)) {
